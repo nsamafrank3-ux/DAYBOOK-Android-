@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a2e1b"><link rel="manifest" href="manifest.json"><title>DAYBOOK</title>
+<style>
+:root{--ink:#092c32;--deep:#102f35;--panel:#183b42;--card:#24464d;--gold:#d9bb7b;--gold2:#e5c987;--white:#f7f7f3;--muted:#c9d6d5}
+*{box-sizing:border-box}body{margin:0;padding-bottom:78px;font-family:Arial,Helvetica,sans-serif;background:#07191d;color:var(--white)}
+header{background:#102f35;color:white;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5;border-bottom:1px solid #315159}
+.hdr-brand{font-weight:800;letter-spacing:2px;font-size:20px}.hdr-date{font:12px Arial;color:#d5d9d4;margin-top:3px}
+button{cursor:pointer}.hdr-btn{background:#d8bb7b;color:#17383e;border:0;border-radius:9px;padding:9px 11px;font-weight:700}
+.wrap{max-width:900px;margin:16px auto;padding:0 14px}.page{display:none}.page.show{display:block}
+.box{background:#fdfaf3;color:#2b2118;border-left:7px solid #d2b36f;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 8px 22px #0002}
+h2{font-size:21px;color:#17383e;border-bottom:2px solid #c5a76b;padding-bottom:8px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{text-align:center;background:#fffdf8;border:1px solid #dfd3be;padding:12px;border-radius:10px;font-family:Arial}
+.stat b{display:block;font-size:22px;color:#4a2e1b}.field{margin:12px 0}label{display:block;font:bold 13px Arial;color:#6b5848;margin-bottom:5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbbba0;border-radius:8px;background:#fffdf9;color:#2b2118;font:16px Arial}
+textarea.diary{min-height:280px;line-height:28px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#e6dcc8 28px);background-attachment:local;font-family:Georgia,serif}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.act{padding:11px 14px;border:0;border-radius:8px;font:bold 14px Arial}.main{background:#17383e;color:white;flex:1}.alt{background:#e3d6be;color:#2b2118}.line{background:#fffdf8;color:#17383e;border:1px solid #7a6a50}.del{background:#ffeaea;color:#9e2a2b;border:1px solid #e2b4b4}
+.item{background:#fffdf8;border:1px solid #dfd3be;border-left:4px solid #c5a76b;border-radius:9px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;gap:8px;font:12px Arial;color:#6b5848}.item h3{font-size:17px;color:#17383e;margin:7px 0}.body{white-space:pre-wrap;line-height:1.55;font-size:14px}.hint{font:13px Arial;color:#6b5848;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fdfaf3;border-top:1px solid #cbbba0;display:grid;grid-template-columns:repeat(5,1fr);z-index:10}
+nav button{border:0;background:transparent;padding:13px 2px;font:bold 12px Arial;color:#6b5848}nav button.on{background:#eee4d1;color:#17383e;border-top:3px solid #c5a76b}
+#lock{display:none;position:fixed;inset:0;background:#382214;color:white;z-index:30;align-items:center;justify-content:center;flex-direction:column;padding:20px}#lock.on{display:flex}#lock input{max-width:190px;text-align:center;font-size:24px;letter-spacing:7px}
+.photo{width:100%;max-height:190px;object-fit:cover;border-radius:8px}
+.home-hero{background:var(--deep);border:1px solid #23464d;border-radius:28px;padding:22px 18px 18px;box-shadow:0 12px 28px #0003}
+.brand-row{display:flex;align-items:center;gap:13px}.brand-icon{width:66px;height:66px;flex:0 0 66px;border-radius:21px;background:var(--gold);display:grid;place-items:center;color:#17383e}
+.brand-title{font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:.5px;line-height:1.05}.brand-tag{color:var(--gold);font-size:clamp(15px,3.8vw,20px);line-height:1.35;margin-top:7px}
+.concept{margin-left:auto;align-self:flex-start;background:#064c3a;color:#19c879;padding:8px 14px;border-radius:30px;font-weight:700;white-space:nowrap}
+.welcome{font-size:clamp(32px,7vw,48px);font-weight:800;line-height:1.12;margin:42px 0 24px}
+.home-intro{font-size:clamp(17px,4vw,23px);line-height:1.45;color:#d2dddd;margin:0 0 24px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feature-card{background:var(--card);border:1px solid #294c53;border-radius:23px;min-height:205px;padding:20px 17px;color:white;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:100%;font-family:Arial;transition:transform .12s,background .12s}
+.feature-card:active{transform:scale(.985);background:#2b5057}
+.feature-icon{width:34px;height:34px;color:var(--gold);display:block}
+.feature-title{font-size:clamp(19px,4.5vw,26px);font-weight:800;line-height:1.25;margin-top:7px}
+.feature-desc{font-size:clamp(16px,3.8vw,21px);line-height:1.5;color:#cbd8d8;margin-top:5px}
+.home-banner{background:var(--gold);color:#17383e;border-radius:22px;padding:22px 19px;margin-top:18px}
+.home-banner strong{display:block;font-size:clamp(20px,4.6vw,27px);line-height:1.3;margin-bottom:9px}
+.home-banner span{font-size:clamp(15px,3.8vw,20px);line-height:1.4}
+@media(max-width:380px){.feature-card{min-height:180px;padding:16px 13px}.concept{font-size:12px;padding:7px 10px}.brand-icon{width:56px;height:56px;flex-basis:56px}}
+@media print{header,nav,.no-print,#lock{display:none!important}body{background:white;padding:0}.wrap{margin:0;max-width:none} .page{display:none!important}#print{display:block!important}}
+
+/* DAYBOOK unified teal-and-gold interior theme */
+.page:not(#home) .box{
+  background:#15383f;color:#f7f5ed;border:1px solid #2b5057;
+  border-left:6px solid #d9bb7b;border-radius:19px;
+  box-shadow:0 9px 24px #0003;padding:18px;margin-bottom:16px
+}
+.page:not(#home) h2{
+  color:#e2c27f;border-bottom:2px solid #b99a5e;
+  font-size:22px;letter-spacing:.15px;padding-bottom:10px
+}
+.page:not(#home) label{color:#e1c88f;font-size:13px;letter-spacing:.15px}
+.page:not(#home) input,
+.page:not(#home) select,
+.page:not(#home) textarea{
+  background:#fbf8ef;color:#26383a;border:1px solid #c8b58e;
+  border-radius:10px;min-height:46px
+}
+.page:not(#home) textarea{line-height:1.5}
+.page:not(#home) textarea.diary{
+  min-height:280px;line-height:29px;background-color:#fbf8ef;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 28px,#e6dcc8 29px)
+}
+.page:not(#home) .hint{color:#c7d4d1;line-height:1.55}
+.page:not(#home) .item{
+  background:#21464d;color:#f7f5ed;border:1px solid #355a60;
+  border-left:4px solid #d9bb7b;border-radius:13px;padding:14px;box-shadow:0 4px 12px #0002
+}
+.page:not(#home) .item h3{color:#e4c783}
+.page:not(#home) .meta{color:#c5d3d0}
+.page:not(#home) .body{color:#f1f0e9}
+.page:not(#home) .act.main{background:#d9bb7b;color:#17383e}
+.page:not(#home) .act.alt{background:#244950;color:#f7f5ed;border:1px solid #537078}
+.page:not(#home) .act.line{background:transparent;color:#e5ca8e;border:1px solid #d9bb7b}
+.page:not(#home) .act.del{background:#5b3030;color:#ffe8e5;border:1px solid #a45d58}
+.page:not(#home) .row .act{min-height:45px}
+nav{background:#102f35;border-top:1px solid #456168;box-shadow:0 -6px 20px #0003}
+nav button{color:#d4dfdc;font-size:12px;min-height:58px}
+nav button.on{background:#244950;color:#f0d18e;border-top:3px solid #d9bb7b}
+header{background:#102f35;border-bottom:2px solid #b99a5e}
+.hdr-brand{color:#f3d99f}.hdr-date{color:#cbd8d5}
+.hdr-btn{background:#d9bb7b;color:#17383e}
+#lock{background:#102f35}
+#lock h2,#lock h1{color:#f0d18e}
+#lock .act.main{background:#d9bb7b;color:#17383e}
+#lock .act.alt{background:#244950;color:#f7f5ed;border:1px solid #d9bb7b}
+@media(max-width:420px){
+  .page:not(#home) .box{padding:15px;border-radius:16px}
+  .page:not(#home) .row .act{flex:1 1 44%}
+  nav button{font-size:11px;padding:12px 1px}
+}
+
+</style></head><body>
+<div id="lock"><h2 style="color:white">DAYBOOK LOCKED</h2><p>Enter your 4-digit PIN</p><input id="pinEntry" type="password" maxlength="4" inputmode="numeric"><button class="act main" onclick="unlock()">Unlock</button><button class="act alt" onclick="resetPin()">Forgot PIN? Reset PIN</button><p id="pinMsg"></p></div>
+<header><div><div class="hdr-brand">DAYBOOK</div><div id="today" class="hdr-date"></div></div><div><button class="hdr-btn" onclick="setPin()">Set PIN</button> <button class="hdr-btn" onclick="lockNow()">Lock</button></div></header>
+<div class="wrap">
+<section id="home" class="page show">
+<div class="home-hero">
+  <div class="brand-row">
+    <div class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="7" width="25" height="34" rx="5"/><path d="M16 5v6M25 5v6M14 18h13M14 25h8"/><path d="m28 35 10-10 4 4-10 10-6 2z"/></svg>
+    </div>
+    <div><div class="brand-title">DAYBOOK</div><div class="brand-tag">Your life. Your records. Your plans.</div></div>
+  </div>
+  <h1 class="welcome" id="greeting">Good afternoon!</h1>
+  <p class="home-intro">Capture your thoughts, preserve important moments and stay ahead of your plans.</p>
+  <div class="feature-grid">
+    <button class="feature-card" onclick="page('diary')">
+      <svg class="feature-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="27" height="35" rx="4"/><path d="M17 5v6M27 5v6M15 18h15M15 25h11M29 35l9-9 4 4-9 9-6 2z"/></svg>
+      <span class="feature-title">Daily Notes</span><span class="feature-desc">Your personal diary</span>
+    </button>
+    <button class="feature-card" onclick="page('minutes')">
+      <svg class="feature-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="16" cy="15" r="7"/><circle cx="34" cy="16" r="6"/><path d="M3 39c0-8 6-13 13-13s13 5 13 13M28 29c8-3 16 2 17 10"/></svg>
+      <span class="feature-title">Meeting Minutes</span><span class="feature-desc">Professional records</span>
+    </button>
+    <button class="feature-card" onclick="page('calendar')">
+      <svg class="feature-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="32" rx="4"/><path d="M15 5v10M33 5v10M6 20h36M15 27h5M27 27h5M15 34h5M27 34h5"/></svg>
+      <span class="feature-title">My Calendar</span><span class="feature-desc">Plans and reminders</span>
+    </button>
+    <button class="feature-card" onclick="page('docs')">
+      <svg class="feature-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="12" width="38" height="29" rx="5"/><path d="M15 12l4-6h10l4 6"/><circle cx="24" cy="26" r="8"/></svg>
+      <span class="feature-title">My Memories</span><span class="feature-desc">Photos and attachments</span>
+    </button>
+  </div>
+  <div class="home-banner"><strong>A place for everything important.</strong><span>Write · Organise · Remember · Export · Share</span></div>
+</div>
+</section>
+<section id="diary" class="page"><div class="box"><h2>Daily Note Entries</h2>
+<div class="field"><label>Date</label><input id="dDate" type="date"></div><div class="field"><label>Time</label><input id="dTime" type="time"></div>
+<div class="field"><label>Mood</label><select id="dMood"><option>Focused</option><option>Grateful</option><option>Productive</option><option>Busy</option><option>Peaceful</option><option>Concerned</option><option>Excited</option></select></div>
+<div class="field"><label>Title</label><input id="dTitle" placeholder="Diary title..."></div><div class="field"><label>Notes — lined notebook page</label><textarea id="dBody" class="diary" placeholder="Write freely. Your note can be as long as you need."></textarea></div>
+<p class="hint">Date and time are recorded with each entry. Save your entries on this device and make regular backups.</p>
+<div class="row"><button id="dSave" class="act main" onclick="saveDiary()">Save Entry</button><button class="act alt" onclick="clearDiary()">New / Clear</button></div></div>
+<div class="box"><h2>Saved Diary Entries</h2><input id="dSearch" placeholder="Search title, date or note..." oninput="renderDiary()"><div id="diaryList"></div></div></section>
+<section id="minutes" class="page"><div class="box"><h2>Meeting Minutes</h2><div class="field"><label>Template</label><select id="mTpl" onchange="template()"><option>General</option><option>Briefing</option><option>Action</option></select></div><div class="field"><label>Date</label><input id="mDate" type="date"></div><div class="field"><label>Meeting Title</label><input id="mTitle"></div><div class="field"><label>Attendees</label><input id="mAtt"></div><div class="field"><label>Agenda</label><textarea id="mAgenda" rows="3"></textarea></div><div class="field"><label>Decisions</label><textarea id="mDec" rows="3"></textarea></div><div class="field"><label>Action Items</label><textarea id="mAct" rows="3"></textarea></div><div class="row"><button id="mSave" class="act main" onclick="saveMinutes()">Save Minutes</button><button class="act alt" onclick="clearMinutes()">Clear</button></div></div><div class="box"><h2>Saved Minutes</h2><div id="minutesList"></div></div></section>
+<section id="calendar" class="page"><div class="box"><h2>Events & Reminders</h2><div class="field"><label>Date</label><input id="eDate" type="date"></div><div class="field"><label>Time</label><input id="eTime" type="time" value="09:00"></div><div class="field"><label>Event / Reminder</label><input id="eTitle"></div><button class="act main" onclick="addEvent()">Add Event</button><p class="hint">This version lists reminders inside DAYBOOK. Phone background notifications are not yet enabled.</p></div><div class="box"><h2>Scheduled Events</h2><div id="eventsList"></div></div></section>
+<section id="docs" class="page"><div class="box"><h2>Camera & Photos</h2><label>Album</label><select id="pAlbum"><option>General</option><option>Work</option><option>Personal</option></select><div class="field"><label>Caption</label><input id="pCap"></div><input hidden type="file" id="camera" accept="image/*" capture="environment" onchange="addPhoto(event)"><input hidden type="file" id="gallery" accept="image/*" onchange="addPhoto(event)"><div class="row"><button class="act main" onclick="camera.click()">Take Photo</button><button class="act line" onclick="gallery.click()">Gallery</button></div><p class="hint">Each saved memory can be shared directly or downloaded to your phone.</p><div id="photosList"></div></div><div class="box"><h2>Backup & Export</h2><div class="row"><button class="act main" title="Download a restorable copy of your DAYBOOK records" onclick="backup()">Download Full Backup File</button><button class="act line" onclick="importPicker.click()">Restore Backup</button><button class="act line" onclick="exportWord()">Export Word-compatible file</button><button class="act line" onclick="printAll()">Print / Save as PDF</button></div><input hidden type="file" id="importPicker" accept=".json,application/json" onchange="restore(event)"><p class="hint">A backup is a safety copy of your DAYBOOK records (diary entries, meeting minutes, events and saved photos). It downloads as a .JSON file, which DAYBOOK can read later using Restore Backup. Keep this file somewhere safe. It is not a Word document. Individual diary entries also have Share, TXT and Word options. PDF uses your browser's Print → Save as PDF.</p></div></section>
+<section id="print" style="display:none"></section></div>
+<nav><button id="tab-home" class="on" onclick="page('home')">Home</button><button id="tab-diary" onclick="page('diary')">Diary</button><button id="tab-minutes" onclick="page('minutes')">Minutes</button><button id="tab-calendar" onclick="page('calendar')">Calendar</button><button id="tab-docs" onclick="page('docs')">Photos/Docs</button></nav>
+<script>
+'use strict';
+const KEY='daybook_clean_v1';let db={diary:[],minutes:[],events:[],photos:[],pin:''},editD=null,editM=null;
+const $=id=>document.getElementById(id),today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},clock=()=>{let d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY)||'{}');db={diary:Array.isArray(x.diary)?x.diary:[],minutes:Array.isArray(x.minutes)?x.minutes:[],events:Array.isArray(x.events)?x.events:[],photos:Array.isArray(x.photos)?x.photos:[],pin:typeof x.pin==='string'?x.pin:''}}catch(e){alert('Saved data could not be read. Restore a backup if available.')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));refresh()}catch(e){alert('Storage is full. Export a backup and remove some photos.')}}
+function page(n){document.querySelectorAll('.page').forEach(x=>x.classList.remove('show'));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));$(n).classList.add('show');$('tab-'+n).classList.add('on');scrollTo(0,0)}
+function validPin(p){return /^\d{4}$/.test(p)}
+function setPin(){
+  let p=prompt('Enter a new 4-digit PIN (leave blank to remove the PIN):');
+  if(p===null)return;p=p.trim();
+  if(p&&!validPin(p))return alert('PIN must contain exactly four digits.');
+  if(p){let again=prompt('Enter the same 4-digit PIN again to confirm:');
+    if(again===null)return;
+    if(again.trim()!==p)return alert('The PINs do not match. No change was made.');
+  }
+  db.pin=p;save();alert(p?'New PIN saved.':'PIN removed.');
+}
+function resetPin(){
+  if(!confirm('Reset the DAYBOOK PIN? Your diary entries, minutes, events and photos will remain saved.'))return;
+  let p=prompt('Choose a NEW 4-digit PIN:');
+  if(p===null)return;p=p.trim();
+  if(!validPin(p))return alert('PIN must contain exactly four digits.');
+  let again=prompt('Enter the new 4-digit PIN again:');
+  if(again===null)return;
+  if(again.trim()!==p)return alert('The PINs do not match. No change was made.');
+  db.pin=p;save();$('pinEntry').value='';$('pinMsg').textContent='';
+  $('lock').classList.remove('on');
+  alert('Your new DAYBOOK PIN has been saved. Your records were not deleted.');
+}
+function lockNow(){if(!db.pin)return alert('Set a PIN first.');$('pinEntry').value='';$('pinMsg').textContent='';$('lock').classList.add('on');}
+function unlock(){let entered=$('pinEntry').value.trim();if(entered===db.pin){$('pinMsg').textContent='';$('pinEntry').value='';$('lock').classList.remove('on');}else{$('pinMsg').textContent='Wrong PIN. Please try again.';$('pinEntry').focus();}}
+function clearDiary(){$('dDate').value=today();$('dTime').value=clock();$('dMood').value='Focused';$('dTitle').value='';$('dBody').value='';editD=null;$('dSave').textContent='Save Entry'}
+function saveDiary(){let body=$('dBody').value;if(!body.trim())return alert('Write your notes first.');let x={id:editD||'d'+Date.now(),date:$('dDate').value||today(),time:$('dTime').value||clock(),mood:$('dMood').value,title:$('dTitle').value.trim(),body};let i=db.diary.findIndex(v=>v.id===editD);if(i>=0)db.diary[i]=x;else db.diary.unshift(x);clearDiary();save()}
+function editDiary(id){let x=db.diary.find(v=>v.id===id);if(!x)return;$('dDate').value=x.date;$('dTime').value=x.time||'12:00';$('dMood').value=x.mood||'Focused';$('dTitle').value=x.title||'';$('dBody').value=x.body||'';editD=id;$('dSave').textContent='Update Entry';page('diary')}
+function deleteDiary(id){if(confirm('Delete this diary entry?')){db.diary=db.diary.filter(x=>x.id!==id);save()}}
+function file(name,content,type){
+  try{
+    const url=URL.createObjectURL(new Blob([content],{type}));
+    const a=document.createElement('a');a.href=url;a.download=name;
+    a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(err){alert('Could not start the download. Open DAYBOOK in Chrome and try again.');}
+}
+function diaryText(x){return `DAYBOOK — DAILY NOTE\\n${x.title||'Untitled'}\\nDate: ${x.date}  Time: ${x.time||''}\\nMood: ${x.mood||''}\\n\\n${x.body}`}
+function txt(id){let x=db.diary.find(v=>v.id===id);if(x)file('DAYBOOK-'+x.date+'.txt',diaryText(x),'text/plain;charset=utf-8')}
+async function share(id){let x=db.diary.find(v=>v.id===id);if(!x)return;try{if(navigator.share)await navigator.share({title:x.title||'DAYBOOK note',text:diaryText(x)});else if(navigator.clipboard){await navigator.clipboard.writeText(diaryText(x));alert('Copied. Paste into WhatsApp, SMS, email or another app.')}else txt(id)}catch(e){if(e.name!=='AbortError')alert('Share failed; use TXT export instead.')}}
+function wordDiary(x){let h=`<p>Date: ${esc(x.date)} | Time: ${esc(x.time)}</p><p>Mood: ${esc(x.mood)}</p><p>${esc(x.body).replace(/\\n/g,'<br>')}</p>`;file('DAYBOOK-'+x.date+'.doc',`<html><meta charset="utf-8"><body><h1>${esc(x.title||'Daily Note')}</h1>${h}</body></html>`,'application/msword')}
+function renderDiary(){let q=$('dSearch').value.toLowerCase(),out=$('diaryList');out.replaceChildren();let arr=db.diary.filter(x=>[x.title,x.body,x.date,x.time,x.mood].some(v=>String(v||'').toLowerCase().includes(q)));if(!arr.length){out.textContent='No matching diary entries.';return}arr.forEach(x=>{let el=document.createElement('div');el.className='item';el.innerHTML=`<div class="meta"><span>${esc(x.date)} · ${esc(x.time||'')}</span><span>${esc(x.mood)}</span></div><h3>${esc(x.title||'Untitled')}</h3><div class="body">${esc(x.body)}</div><div class="row"><button class="act line" data-a="edit">Edit</button><button class="act line" data-a="txt">TXT</button><button class="act line" data-a="share">Share</button><button class="act line" data-a="word">Word</button><button class="act del" data-a="del">Delete</button></div>`;el.querySelector('[data-a=edit]').onclick=()=>editDiary(x.id);el.querySelector('[data-a=txt]').onclick=()=>txt(x.id);el.querySelector('[data-a=share]').onclick=()=>share(x.id);el.querySelector('[data-a=word]').onclick=()=>wordDiary(x);el.querySelector('[data-a=del]').onclick=()=>deleteDiary(x.id);out.append(el)})}
+function template(){let t=$('mTpl').value;$('mAgenda').value=t==='General'?'1. Attendance\\n2. Main discussion\\n3. AOB':t==='Briefing'?"1. Today's targets\\n2. Blockers":'1. Progress review\\n2. Deadlines';$('mDec').value=t==='Briefing'?'Confirmed priorities.':t==='Action'?'Updated schedule.':'Agreed on key points.';$('mAct').value=t==='Briefing'?'Complete daily tasks.':t==='Action'?'Review next week.':'Follow up on assigned tasks.'}
+function clearMinutes(){$('mDate').value=today();$('mTitle').value=$('mAtt').value=$('mAgenda').value=$('mDec').value=$('mAct').value='';editM=null;$('mSave').textContent='Save Minutes'}
+function saveMinutes(){let x={id:editM||'m'+Date.now(),tpl:$('mTpl').value,date:$('mDate').value||today(),title:$('mTitle').value.trim()||'Meeting Minutes',att:$('mAtt').value,agenda:$('mAgenda').value,dec:$('mDec').value,act:$('mAct').value};let i=db.minutes.findIndex(v=>v.id===editM);if(i>=0)db.minutes[i]=x;else db.minutes.unshift(x);clearMinutes();save()}
+function editMinutes(id){let x=db.minutes.find(v=>v.id===id);if(!x)return;[['mTpl','tpl'],['mDate','date'],['mTitle','title'],['mAtt','att'],['mAgenda','agenda'],['mDec','dec'],['mAct','act']].forEach(([a,b])=>$(a).value=x[b]||'');editM=id;$('mSave').textContent='Update Minutes';page('minutes')}
+function removeMinutes(id){if(confirm('Delete these minutes?')){db.minutes=db.minutes.filter(x=>x.id!==id);save()}}
+function renderMinutes(){let o=$('minutesList');o.replaceChildren();if(!db.minutes.length){o.textContent='No meeting minutes yet.';return}db.minutes.forEach(x=>{let el=document.createElement('div');el.className='item';el.innerHTML=`<div class="meta">${esc(x.date)} <span>${esc(x.tpl)}</span></div><h3>${esc(x.title)}</h3><div class="body"><b>Attendees:</b> ${esc(x.att)}\\n<b>Agenda:</b>\\n${esc(x.agenda)}\\n<b>Decisions:</b>\\n${esc(x.dec)}\\n<b>Actions:</b>\\n${esc(x.act)}</div><div class="row"><button class="act line" data-a="edit">Edit</button><button class="act line" data-a="doc">Word</button><button class="act line" data-a="pdf">Print/PDF</button><button class="act del" data-a="del">Delete</button></div>`;el.querySelector('[data-a=edit]').onclick=()=>editMinutes(x.id);el.querySelector('[data-a=doc]').onclick=()=>minutesDoc(x);el.querySelector('[data-a=pdf]').onclick=()=>printOne(x);el.querySelector('[data-a=del]').onclick=()=>removeMinutes(x.id);o.append(el)})}
+function minutesDoc(x){let b=['Date: '+esc(x.date),'<b>Attendees:</b> '+esc(x.att),'<b>Agenda:</b><br>'+esc(x.agenda).replace(/\\n/g,'<br>'),'<b>Decisions:</b><br>'+esc(x.dec).replace(/\\n/g,'<br>'),'<b>Actions:</b><br>'+esc(x.act).replace(/\\n/g,'<br>')].map(s=>'<p>'+s+'</p>').join('');file('Minutes-'+x.date+'.doc',`<html><meta charset="utf-8"><body><h1>${esc(x.title)}</h1>${b}</body></html>`,'application/msword')}
+function addEvent(){let title=$('eTitle').value.trim();if(!title)return alert('Enter an event title.');db.events.push({id:'e'+Date.now(),date:$('eDate').value||today(),time:$('eTime').value||'09:00',title,done:false});$('eTitle').value='';save()}
+function eventToggle(id){let x=db.events.find(v=>v.id===id);if(x)x.done=!x.done;save()}
+function eventDelete(id){if(confirm('Delete this event?')){db.events=db.events.filter(x=>x.id!==id);save()}}
+function renderEvents(){let o=$('eventsList');o.replaceChildren();if(!db.events.length){o.textContent='No events yet.';return}[...db.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(x=>{let el=document.createElement('div');el.className='item';el.innerHTML=`<div class="meta">${esc(x.date)} at ${esc(x.time)} <span>${x.done?'Done':'Pending'}</span></div><h3>${esc(x.title)}</h3><div class="row"><button class="act line" data-a="toggle">${x.done?'Undo':'Done'}</button><button class="act del" data-a="del">Delete</button></div>`;el.querySelector('[data-a=toggle]').onclick=()=>eventToggle(x.id);el.querySelector('[data-a=del]').onclick=()=>eventDelete(x.id);o.append(el)})}
+function addPhoto(ev){let f=ev.target.files&&ev.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('Choose an image file.');let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let s=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);db.photos.unshift({id:'p'+Date.now(),album:$('pAlbum').value,cap:$('pCap').value.trim()||'Photo',date:today(),src:c.toDataURL('image/jpeg',.68)});$('pCap').value='';ev.target.value='';save()};im.src=r.result};r.readAsDataURL(f)}
+function photoFilename(x){
+  const safe=(x.cap||'Memory').replace(/[^a-z0-9-_]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,45)||'Memory';
+  return 'DAYBOOK-'+safe+'-'+(x.date||today())+'.jpg';
+}
+function photoDownload(id){
+  const x=db.photos.find(v=>v.id===id);if(!x)return;
+  try{
+    const a=document.createElement('a');a.href=x.src;a.download=photoFilename(x);
+    a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  }catch(e){alert('Could not download this photo. Try opening DAYBOOK in Chrome.')}
+}
+async function photoShare(id){
+  const x=db.photos.find(v=>v.id===id);if(!x)return;
+  try{
+    const response=await fetch(x.src);const blob=await response.blob();
+    const f=new File([blob],photoFilename(x),{type:blob.type||'image/jpeg'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:x.cap||'DAYBOOK memory',text:(x.cap||'Photo')+' · '+(x.date||'')});
+    }else{
+      photoDownload(id);
+      alert('Photo downloaded. You can now attach it to WhatsApp, email or another app.');
+    }
+  }catch(e){
+    if(e && e.name==='AbortError')return;
+    photoDownload(id);
+    alert('Direct sharing is not available here, so the photo has been downloaded for you to share manually.');
+  }
+}
+function photoDelete(id){if(confirm('Delete this photo?')){db.photos=db.photos.filter(x=>x.id!==id);save()}}
+function renderPhotos(){
+  let o=$('photosList');o.replaceChildren();
+  if(!db.photos.length){o.textContent='No photos saved yet.';return}
+  db.photos.forEach(x=>{
+    let el=document.createElement('div');el.className='item';
+    let im=document.createElement('img');im.className='photo';im.src=x.src;im.alt='Saved photo';
+    let h=document.createElement('h3');h.textContent=x.cap;
+    let p=document.createElement('p');p.className='hint';p.textContent=x.album+' · '+x.date;
+    let actions=document.createElement('div');actions.className='row';
+    let share=document.createElement('button');share.className='act main';share.textContent='Share Photo';share.onclick=()=>photoShare(x.id);
+    let download=document.createElement('button');download.className='act line';download.textContent='Download';download.onclick=()=>photoDownload(x.id);
+    let del=document.createElement('button');del.className='act del';del.textContent='Delete';del.onclick=()=>photoDelete(x.id);
+    actions.append(share,download,del);el.append(im,h,p,actions);o.append(el);
+  });
+}
+function backup(){file('DAYBOOK-backup-'+today()+'.json',JSON.stringify(db,null,2),'application/json')}
+function restore(ev){let f=ev.target.files&&ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.diary))throw Error();if(!confirm('Restore backup? This replaces the current records. Export a backup first if needed.'))return;db={diary:x.diary,minutes:Array.isArray(x.minutes)?x.minutes:[],events:Array.isArray(x.events)?x.events:[],photos:Array.isArray(x.photos)?x.photos:[],pin:typeof x.pin==='string'?x.pin:''};save();alert('Backup restored.')}catch(e){alert('Invalid or unreadable backup.')}finally{ev.target.value=''}};r.readAsText(f)}
+function exportWord(){let s='<h1>DAYBOOK Export</h1><h2>Diary</h2>';db.diary.forEach(x=>s+=`<h3>${esc(x.date)} ${esc(x.time)} — ${esc(x.title||'Untitled')}</h3><p>${esc(x.body).replace(/\\n/g,'<br>')}</p>`);s+='<h2>Meeting Minutes</h2>';db.minutes.forEach(x=>s+=`<h3>${esc(x.date)} — ${esc(x.title)}</h3><p>${esc(x.agenda).replace(/\\n/g,'<br>')}</p><p>${esc(x.dec).replace(/\\n/g,'<br>')}</p><p>${esc(x.act).replace(/\\n/g,'<br>')}</p>`);file('DAYBOOK-export.doc',`<html><meta charset="utf-8"><body>${s}</body></html>`,'application/msword')}
+function openPrintDocument(content){
+  const w=window.open('','_blank');
+  if(!w){alert('Printing was blocked by the app preview. Open DAYBOOK in Google Chrome, then tap Print / Save as PDF again.');return}
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DAYBOOK — Print</title><style>body{font-family:Georgia,serif;color:#211;margin:24px;line-height:1.55}h1,h2{color:#4a2e1b;border-bottom:1px solid #cbbba0;padding-bottom:6px}h3{margin-bottom:4px;break-after:avoid}p{white-space:pre-wrap;margin-top:4px}.entry{break-inside:avoid;margin-bottom:18px}@media print{body{margin:15mm}}</style></head><body>'+content+'</body></html>';
+  w.document.open();w.document.write(html);w.document.close();
+  w.onload=()=>{w.focus();setTimeout(()=>{try{w.print()}catch(e){alert('Use the browser menu to choose Print, then Save as PDF.')}},500)};
+}
+function printOne(x){
+  const content=`<h1>${esc(x.title)}</h1><p>Date: ${esc(x.date)}</p><h3>Attendees</h3><p>${esc(x.att)}</p><h3>Agenda</h3><p>${esc(x.agenda)}</p><h3>Decisions</h3><p>${esc(x.dec)}</p><h3>Actions</h3><p>${esc(x.act)}</p>`;
+  openPrintDocument(content);
+}
+function printArea(){openPrintDocument($('print').innerHTML)}
+function printAll(){
+  let s='<h1>DAYBOOK — Personal Records</h1><h2>Daily Notes</h2>';
+  db.diary.forEach(x=>s+=`<div class="entry"><h3>${esc(x.date)} ${esc(x.time)} — ${esc(x.title||'Untitled')}</h3><p>${esc(x.body)}</p></div>`);
+  s+='<h2>Meeting Minutes</h2>';
+  db.minutes.forEach(x=>s+=`<div class="entry"><h3>${esc(x.date)} — ${esc(x.title)}</h3><p><b>Attendees:</b> ${esc(x.att)}</p><p><b>Agenda:</b> ${esc(x.agenda)}</p><p><b>Decisions:</b> ${esc(x.dec)}</p><p><b>Actions:</b> ${esc(x.act)}</p></div>`);
+  openPrintDocument(s);
+}
+function refresh(){ $('nD').textContent=db.diary.length;$('nM').textContent=db.minutes.length;$('nE').textContent=db.events.length;$('nP').textContent=db.photos.length;renderDiary();renderMinutes();renderEvents();renderPhotos();let a=[...db.diary.map(x=>({d:x.date,t:'Diary',n:x.title||'Diary Entry'})),...db.minutes.map(x=>({d:x.date,t:'Minutes',n:x.title}))].sort((x,y)=>y.d.localeCompare(x.d)).slice(0,5);$('recent').replaceChildren();if(!a.length)$('recent').textContent='No entries saved yet.';a.forEach(x=>{let e=document.createElement('div');e.className='item';e.innerHTML=`<div class="meta">${esc(x.d)} <span>${x.t}</span></div><h3>${esc(x.n)}</h3>`;$('recent').append(e)})}
+load();$('today').textContent='Today: '+today();
+const hr=new Date().getHours();$('greeting').textContent=hr<12?'Good morning!':hr<17?'Good afternoon!':'Good evening!';
+clearDiary();clearMinutes();$('eDate').value=today();refresh();if(db.pin)$('lock').classList.add('on');
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
